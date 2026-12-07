@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YIELD – Demo Interaktif Kalkulator Investasi</title>
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#14202b;--mut:#5b6b78;--line:#d5dce2;--acc:#a8226f;--term:#101820;--tink:#d9e4ec;--g:#2f9e5b;--y:#c98a00;--r:#d23b3b;--c:#1f8ea8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141a;--card:#151f27;--ink:#e6edf2;--mut:#93a3b0;--line:#2a3944;--acc:#e56bb4;--term:#080d11;--g:#4cc27f;--y:#e8b53a;--r:#f06b6b;--c:#4cc3de;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d141a;--card:#151f27;--ink:#e6edf2;--mut:#93a3b0;--line:#2a3944;--acc:#e56bb4;--term:#080d11;--g:#4cc27f;--y:#e8b53a;--r:#f06b6b;--c:#4cc3de;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+header{max-width:1000px;margin:0 auto;padding:28px 18px 8px}
+h1{font-size:clamp(34px,7vw,56px);margin:0;letter-spacing:-.03em;line-height:1}
+h1 span{color:var(--acc)}
+header p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+nav{max-width:1000px;margin:16px auto 0;padding:0 18px;display:flex;gap:6px;flex-wrap:wrap}
+nav button,.chip{font:inherit;font-size:15px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:16px 18px 48px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:block;font-size:14px;color:var(--mut);margin-top:12px}
+input,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.chip{font-size:13px;padding:6px 10px}
+.term{background:var(--term);color:var(--tink);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.5;overflow-x:auto}
+.pn{border:1px solid;border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.pn b.t{display:block;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.bars{width:100%;font-size:12px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}
+.bar i{display:block;height:12px;background:var(--c);border-radius:2px 0 0 2px}
+.bar u{display:block;height:12px;background:var(--g);border-radius:0 2px 2px 0;opacity:.85}
+.bar span{white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.menu button{text-align:left;font:inherit;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.menu button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.menu b{color:var(--acc)}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.flow div{padding:8px 12px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px}
+.flow em{color:var(--mut);font-style:normal}
+pre{margin:0;white-space:pre;overflow-x:auto}
+h2{font-size:20px;margin:0 0 8px}
+.note{color:var(--mut);font-size:14px}
+.st{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}.st .box{flex:1 1 220px}.st b{display:block;font-size:36px;line-height:1.1;color:var(--acc)}
+ul{margin:6px 0 0;padding-left:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font-size:11px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1><span>YIELD</span></h1>
+<p>Kalkulator bunga majemuk dengan literasi keuangan. Coba sendiri di bawah ini: ubah angkanya dan lihat bagaimana aplikasi menilai hasilnya.</p>
+</header>
+<nav role="tablist">
+<button role="tab" data-t="latar" aria-selected="true">Latar belakang</button>
+<button role="tab" data-t="kasus" aria-selected="false">Studi kasus A vs B</button>
+<button role="tab" data-t="sim" aria-selected="false">Coba simulasi</button>
+<button role="tab" data-t="alur" aria-selected="false">Alur &amp; menu</button>
+<button role="tab" data-t="kode" aria-selected="false">Kode</button>
+</nav>
+<main>
+
+<section id="latar">
+<div class="st"><div class="box"><b>34,57%</b>penduduk Indonesia belum well literate secara keuangan (SNLIK, OJK dan BPS).</div><div class="box"><b>51,70%</b>literasi keuangan usia 15–17 tahun, kelompok usia terendah.</div></div>
+<div class="two"><div class="box"><h2>Masalah</h2><p style="margin:0">Sebagai ketua Galeri Investasi Edukasi M2KM dan peserta olimpiade ekonomi, penulis melihat teman-temannya awam soal keuangan dan takut berinvestasi. Kebanyakan menyimpan uang di rekening biasa atau celengan, dan tidak punya gambaran konkret seberapa besar rugi menunda investasi.</p></div>
+<div class="box"><h2>Solusi: YIELD</h2><p style="margin:0">Kalkulator compound interest untuk pemula, khususnya generasi muda. YIELD tidak hanya menghitung hasil investasi secara akurat, tetapi juga mengedukasi pengguna lewat Smart Alert, perbandingan instrumen, dan materi belajar.</p></div></div>
+<div class="two"><div class="box"><h2>Cara kerja</h2><p style="margin:0 0 6px">Pengguna mengisi empat hal: modal awal, kontribusi bulanan, jangka waktu, dan rate. Aplikasi menampilkan proyeksi pertumbuhan uang, lalu pengguna memilih menu lanjutan seperti tabel, grafik, nilai riil, dan edukasi. Sasarannya siswa SMA dan pekerja yang baru mulai investasi.</p><button class="chip" data-go="alur">Lihat menu lengkap</button></div>
+<div class="box"><h2>Manfaat</h2><ul><li>Kekuatan compound interest terlihat konkret dan visual</li><li>Mengurangi rasa takut berinvestasi</li><li>Meningkatkan literasi keuangan generasi muda</li><li>Menunjukkan bahwa menunda investasi berarti kehilangan peluang besar</li><li>Mudah dipahami</li></ul></div></div>
+<button class="chip" data-go="kasus">Lihat bukti lewat studi kasus</button>
+</section>
+
+<section id="kasus" hidden>
+<div class="grid">
+<div class="box"><h2>Dua orang, satu tujuan</h2>
+<p class="note" style="margin:0">A mulai lebih awal dengan setoran kecil. B mulai belakangan dengan setoran lebih besar. Geser usia mulai B dan lihat akibatnya.</p>
+<label>Return tahunan (%)<input id="kr" type="number" step="0.5" value="7.5"></label>
+<label>Usia saat dana diambil<input id="ke" type="number" value="55"></label>
+<label>A mulai di usia<input id="ka" type="number" value="20"></label>
+<label>A menyetor per bulan (Rp)<input id="kca" type="number" step="100000" value="1000000"></label>
+<label>B mulai di usia: <b id="bl"></b><input id="kbs" type="range" min="21" max="50" value="35"></label>
+<label>B menyetor per bulan (Rp)<input id="kcb" type="number" step="100000" value="3000000"></label>
+<p class="note">Asumsi: return tetap, compounding bulanan, setoran di akhir bulan, tanpa pajak dan biaya.</p></div>
+<div><div class="box"><svg id="kg" viewBox="0 0 600 260" width="100%" role="img" aria-label="Grafik pertumbuhan dana A dan B menurut usia"></svg><p class="note"><span style="color:var(--g)">■</span> A &nbsp;<span style="color:var(--acc)">■</span> B &nbsp;(sumbu bawah: usia)</p></div>
+<div class="term mono" id="ko" style="margin-top:12px" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section id="sim" hidden>
+<div class="grid">
+<div class="box">
+<h2>Data investasi</h2>
+<div class="presets" id="pre"></div>
+<label for="modal">Modal awal (Rp)</label><input id="modal" type="number" min="0" step="100000" value="1000000">
+<label for="bln">Kontribusi bulanan (Rp)</label><input id="bln" type="number" min="0" step="50000" value="500000">
+<label for="thn">Jangka waktu (tahun)</label><input id="thn" type="number" min="1" max="40" value="10">
+<label for="rate">Rate tahunan (%)</label><input id="rate" type="number" min="0" step="0.5" value="8">
+<label for="frek">Frekuensi compounding</label>
+<select id="frek"><option value="365">Harian (365x)</option><option value="12" selected>Bulanan (12x)</option><option value="4">Kuartalan (4x)</option><option value="1">Tahunan (1x)</option></select>
+<label for="inf">Inflasi saat ini (%)</label><input id="inf" type="number" step="0.1" value="2.42">
+<p class="note">Di aplikasi, BI Rate dan inflasi diambil dari API. Jika gagal, dipakai nilai cadangan (5,75% dan 2,42%).</p>
+</div>
+<div>
+<div class="term mono" id="out" aria-live="polite"></div>
+<div class="box" style="margin-top:12px">
+<div class="row"><h2>Pertumbuhan per tahun</h2><button class="chip" id="tg">Lihat tabel</button></div>
+<div id="chart"></div><div id="tbl" hidden style="overflow-x:auto"></div>
+<p class="note"><span style="color:var(--c)">■</span> dana disetor &nbsp;<span style="color:var(--g)">■</span> keuntungan</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="alur" hidden>
+<div class="flow"><div>Input data</div><em>→</em><div>Hasil perhitungan</div><em>→</em><div>Smart Alert</div><em>→</em><div>Menu lanjutan 0–9</div><em>↺</em><div>Simulasi baru</div></div>
+<p class="note">Pilih satu menu untuk melihat apa yang dilakukannya.</p>
+<div class="menu" id="menu"></div>
+<div class="box" id="mdet" style="margin-top:12px"></div>
+</section>
+
+<section id="kode" hidden>
+<p class="note">Potongan inti dari <span class="mono">FINAL.ipynb</span>. Aplikasi lengkap berjalan di terminal memakai pustaka <span class="mono">rich</span>.</p>
+<div class="presets" id="kt"></div>
+<div class="box"><p id="kd" style="margin-top:0"></p><div class="term mono"><pre id="kc"></pre></div><button class="chip" id="cp" style="margin-top:10px">Salin kode</button></div>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const tabs=document.querySelectorAll("nav button");
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-selected",x===b));["latar","kasus","sim","alur","kode"].forEach(s=>$(s).hidden=s!==b.dataset.t)});
+
+/* ---- simulasi: rumus sama dengan InvestmentResult._hitung ---- */
+const PRE=[["Mahasiswa menabung",1e6,5e5,10,8,12],["Deposito (kalah inflasi)",1e7,0,5,2,12],["Return tipis",5e6,2e5,8,3.5,4],["Saham agresif",2e6,1e6,15,15,12],["Contoh di slide (20%, 20 th)",1e6,1e5,20,20,1]];
+$("pre").innerHTML=PRE.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join("");
+$("pre").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const p=PRE[i];["modal","bln","thn","rate","frek"].forEach((k,j)=>$(k).value=p[j+1]);hit()};
+function calc(m,b,t,r,n){const rn=r/100/n,per=n*t,k=b*(12/n);
+const f=(th)=>{const p=n*th,nm=m*(1+rn)**p,nk=rn==0?k*p:k*(((1+rn)**p-1)/rn);return[nm+nk,m+b*12*th]};
+const [fin,set]=f(t);return{fin,set,yrs:Array.from({length:t},(_,i)=>[i+1,...f(i+1)])}}
+const pn=(c,t,b)=>`<div class="pn" style="border-color:var(--${c})"><b class="t">${t}</b>${b}</div>`;
+let Y=[];
+function hit(){
+const m=+$("modal").value||0,b=+$("bln").value||0,t=Math.max(1,Math.min(40,Math.floor(+$("thn").value)||1)),r=+$("rate").value||0,n=+$("frek").value,inf=+$("inf").value||0;
+const R=calc(m,b,t,r,n),sel=r-inf,pct=R.set>0?(R.fin/R.set-1)*100:0,riil=R.fin/(1+inf/100)**t;
+let st,sg;
+if(sel<=0)st=pn("r","🔴 STATUS: RUGI",`Rate investasimu ${r.toFixed(2)}% masih di bawah inflasi ${inf.toFixed(2)}%. Daya beli uangmu berkurang setiap tahun.`);
+else if(sel<2)st=pn("y","🟡 STATUS: MARGIN TIPIS",`Return ${r.toFixed(2)}% hanya unggul ${sel.toFixed(2)}% dari inflasi.`);
+else st=pn("g","🟢 STATUS: SEHAT",`Return ${r.toFixed(2)}% unggul ${sel.toFixed(2)}% dari inflasi. Daya beli uangmu tumbuh secara riil.`);
+sg=r<5?"Pertimbangkan RDPU atau Deposito dulu.":r<8?"SBN / Obligasi cocok.":r<12?"Reksa Dana Campuran atau Emas.":"Saham potensial, tapi waspadai risikonya.";
+$("out").innerHTML=pn("g","🎯 HASIL PERHITUNGAN",
+`<div class="row"><span>Total kamu setor</span><b>${rp(R.set)}</b></div><div class="row"><span>Nilai akhir</span><b style="color:var(--c)">${rp(R.fin)}</b></div><div class="row"><span>Keuntungan</span><b style="color:var(--g)">+${pct.toFixed(1)}%</b></div><div class="row"><span>Nilai riil (setelah inflasi)</span><b>${rp(riil)}</b></div>`)
++pn(sel>0?"c":"r","📡 SMART ALERT",`<div class="row"><span>Selisih riil</span><b>${sel>0?"▲":"▼"} ${Math.abs(sel).toFixed(2)}%</b></div>`)+st+pn("c","💡 Rekomendasi",sg);
+Y=R.yrs;const mx=R.fin;
+$("chart").innerHTML='<div class="bars mono">'+Y.map(([th,v,s])=>`<div class="bar"><span style="width:2.2em">${th}</span><div style="display:flex;width:${Math.max(2,v/mx*70)}%"><i style="flex:${s}"></i><u style="flex:${Math.max(v-s,0)}"></u></div><span>${rp(v)}</span></div>`).join("")+"</div>";
+$("tbl").innerHTML="<table><tr><th>Tahun</th><th>Nilai akhir</th><th>Total setor</th><th>Keuntungan</th></tr>"+Y.map(([th,v,s])=>`<tr><td>${th}</td><td>${rp(v)}</td><td>${rp(s)}</td><td>${rp(v-s)}</td></tr>`).join("")+"</table>"}
+document.querySelectorAll("#sim input,#sim select").forEach(e=>e.oninput=hit);
+let tb=false;$("tg").onclick=()=>{tb=!tb;$("chart").hidden=tb;$("tbl").hidden=!tb;$("tg").textContent=tb?"Lihat grafik":"Lihat tabel"};
+hit();
+
+/* ---- studi kasus A vs B ---- */
+document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>[...tabs].find(t=>t.dataset.t==x.dataset.go).click());
+function ks(){
+const r=(+$("kr").value||0)/1200,e=+$("ke").value||55,sa=+$("ka").value||20,ca=+$("kca").value||0,sb=+$("kbs").value,cb=+$("kcb").value||0;
+$("bl").textContent=sb;
+const F=(c,s,a)=>{const m=Math.max(0,a-s)*12;return r?c*((1+r)**m-1)/r:c*m};
+const A=F(ca,sa,e),B=F(cb,sb,e),sA=ca*12*Math.max(0,e-sa),sB=cb*12*Math.max(0,e-sb),fac=F(1,sb,e),need=fac?A/fac:0;
+const mx=Math.max(A,B,1),x=a=>40+(a-sa)/Math.max(1,e-sa)*540,y=v=>230-v/mx*210;
+const pts=(c,s)=>{const p=[];for(let a=Math.max(s,sa);a<=e;a++)p.push(x(a).toFixed(1)+","+y(F(c,s,a)).toFixed(1));return p.join(" ")};
+let g='<line x1="40" y1="230" x2="580" y2="230" stroke="var(--line)"/>';
+for(let a=sa;a<=e;a+=5)g+=`<text x="${x(a)}" y="248" text-anchor="middle">${a}</text>`;
+g+=`<text x="44" y="12">${(mx/1e9).toFixed(2)} miliar</text><polyline fill="none" stroke="var(--g)" stroke-width="3" points="${pts(ca,sa)}"/><polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${pts(cb,sb)}"/>`;
+$("kg").innerHTML=g;
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+$("ko").innerHTML=pn("g","A: mulai usia "+sa,row("Total disetor",rp(sA))+row("Nilai di usia "+e,rp(A)))+pn("acc","B: mulai usia "+sb,row("Total disetor",rp(sB))+row("Nilai di usia "+e,rp(B)))+pn("y","Harga menunda",`B menyetor ${rp(Math.abs(sB-sA))} ${sB>=sA?"lebih banyak":"lebih sedikit"} dari A, tetapi hasilnya ${rp(Math.abs(A-B))} ${B<A?"lebih kecil":"lebih besar"}.`+(B<A&&ca?` Agar menyamai A, B harus menyetor ${rp(need)} per bulan (${(need/ca).toFixed(1)}x setoran A).`:""))}
+document.querySelectorAll("#kasus input").forEach(e=>e.oninput=ks);ks();
+
+/* ---- menu ---- */
+const M=[["1","Tabel Pertumbuhan per Tahun","Menampilkan nilai akhir, total setoran, dan keuntungan untuk setiap tahun."],
+["2","Grafik Pertumbuhan","Grafik batang di terminal. █ untuk dana yang disetor, ▒ untuk keuntungan."],
+["3","Hitung Nilai Riil (Inflasi)","Kamu memasukkan asumsi inflasi, lalu aplikasi menghitung nilai akhir ÷ (1 + inflasi)^tahun, yaitu daya beli sebenarnya."],
+["4","Simpan ke Portfolio","Beri nama skenario, lalu tersimpan ke <span class=mono>storage.json</span> untuk dibandingkan nanti."],
+["5","Perbandingan Instrumen","<table><tr><th>Instrumen</th><th>Return</th><th>Risiko</th></tr><tr><td>Deposito</td><td>1,5–4,5%</td><td>Rendah</td></tr><tr><td>SBN / Obligasi</td><td>5,5–7%</td><td>Rendah</td></tr><tr><td>RDPU</td><td>5–6,5%</td><td>Rendah</td></tr><tr><td>RDPT</td><td>5–10%</td><td>Rendah</td></tr><tr><td>Emas</td><td>7–20%</td><td>Sedang</td></tr><tr><td>Saham</td><td>10–20%++</td><td>Tinggi</td></tr></table>"],
+["6","Edukasi Investasi","Lima topik singkat dengan tautan video: bunga berbunga, reksa dana, obligasi/SBN, saham, dan inflasi."],
+["7","🔄 Simulasi Baru","Mengulang dari input data. Riwayat dan portfolio tetap tersimpan."],
+["8","Riwayat Simulasi","Setiap simulasi otomatis tercatat. Menu ini menampilkannya dalam satu tabel."],
+["9","Kelola Portfolio","Lihat daftar portfolio tersimpan atau hapus berdasarkan nomor."],
+["0","Selesai","Menutup aplikasi dengan pesan “Start Early, Grow Steady”, plus ringkasan portfolio jika ada dua skenario atau lebih."]];
+$("menu").innerHTML=M.map((x,i)=>`<button data-i="${i}" aria-pressed="false"><b>[${x[0]}]</b> ${x[1]}</button>`).join("");
+function pick(i){document.querySelectorAll("#menu button").forEach((b,j)=>b.setAttribute("aria-pressed",j==i));$("mdet").innerHTML=`<h2>[${M[i][0]}] ${M[i][1]}</h2><div>${M[i][2]}</div>`}
+$("menu").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};pick(0);
+
+/* ---- kode ---- */
+const K=[["Rumus compounding","Nilai modal tumbuh dengan (1 + r/n)^periode. Kontribusi rutin dihitung dengan rumus deret (future value of annuity).",
+`def _hitung(self):
+    p = self.params
+    r = p.rate_pct / 100
+    rn = r / p.freq.n
+    periode = p.freq.n * p.tahun
+    kontrib = p.bulanan * (12 / p.freq.n)
+
+    self.nilai_modal = p.modal * (1 + rn) ** periode
+    self.nilai_kontrib = (kontrib * periode if rn == 0
+        else kontrib * (((1 + rn) ** periode - 1) / rn))
+    self.nilai_akhir = self.nilai_modal + self.nilai_kontrib
+    self.total_setor = p.modal + p.bulanan * 12 * p.tahun
+    self.total_bunga = self.nilai_akhir - self.total_setor`],
+["Smart Alert","Membandingkan rate investasi dengan inflasi, lalu memilih status dan saran instrumen.",
+`selisih = rate - inflasi
+if selisih <= 0:
+    cls._alert_merugi(rate, inflasi, selisih)   # merah
+elif selisih < cls.MARGIN_TIPIS_PCT:            # 2.0
+    cls._alert_tipis(rate, inflasi, selisih)    # kuning
+else:
+    cls._alert_aman(rate, inflasi, selisih)     # hijau
+
+if rate < 5:    saran = "RDPU atau Deposito"
+elif rate < 8:  saran = "SBN / Obligasi"
+elif rate < 12: saran = "Reksa Dana Campuran atau Emas"
+else:           saran = "Saham, waspadai risikonya"`],
+["Data real-time","Mengambil BI Rate dan inflasi dari API. Jika gagal, aplikasi memakai nilai cadangan agar tidak berhenti.",
+`@staticmethod
+def get_inflasi():
+    try:
+        r = requests.get(
+            "https://api.tradingeconomics.com/indonesia/inflation-cpi",
+            timeout=8)
+        if r.status_code == 200:
+            return float(r.json()[0]['Value'])
+    except Exception:
+        pass
+    return 2.42   # nilai cadangan`],
+["Penyimpanan","Riwayat dan portfolio disimpan sebagai JSON, sehingga tetap ada saat aplikasi dibuka lagi.",
+`class Storage:
+    FILE = "storage.json"
+
+    @classmethod
+    def _baca(cls):
+        try:
+            with open(cls.FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            return {"history": [], "portfolio": []}
+
+    @classmethod
+    def simpan_history(cls, hasil):
+        data = cls._baca()
+        data["history"].append({
+            "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "modal": hasil.params.modal,
+            "nilai_akhir": round(hasil.nilai_akhir, 2)})
+        cls._tulis(data)`]];
+$("kt").innerHTML=K.map((k,i)=>`<button class="chip" data-i="${i}">${k[0]}</button>`).join("");
+function kp(i){$("kd").textContent=K[i][1];$("kc").textContent=K[i][2];$("kt").dataset.i=i}
+$("kt").onclick=e=>{const i=e.target.dataset.i;if(i!=null&&e.target.tagName=="BUTTON")kp(+i)};kp(0);
+$("cp").onclick=()=>{try{navigator.clipboard.writeText(K[$("kt").dataset.i][2]);$("cp").textContent="Tersalin"}catch(e){$("cp").textContent="Salin manual (Ctrl+C)"}setTimeout(()=>$("cp").textContent="Salin kode",1500)};
+</script>
+</body>
+</html>
